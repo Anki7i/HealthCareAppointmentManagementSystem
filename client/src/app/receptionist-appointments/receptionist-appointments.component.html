@@ -1,0 +1,138 @@
+<div class="page-content">
+  <div class="page-head">
+    <div class="page-head-left">
+      <h1 class="page-title">Appointments</h1>
+      <p class="page-sub">Manage, reschedule, and view medical records</p>
+    </div>
+    <div class="page-head-right">
+      <button class="btn btn-ghost" (click)="getAppointments()"><i class="fa-solid fa-rotate-right"></i> Refresh</button>
+      <a routerLink="/receptionist-schedule" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Schedule New</a>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-grid">
+    <div class="stat-card sc-blue"><div class="sc-icon" style="background:var(--p-50);color:var(--p-600);"><i class="fa-solid fa-calendar"></i></div><div class="sc-value">{{appointmentList.length}}</div><div class="sc-label">Total</div></div>
+    <div class="stat-card sc-amber"><div class="sc-icon" style="background:var(--warning-bg);color:var(--warning);"><i class="fa-solid fa-hourglass"></i></div><div class="sc-value">{{getCount('SCHEDULED')}}</div><div class="sc-label">Scheduled</div></div>
+    <div class="stat-card sc-teal"><div class="sc-icon" style="background:#ccfbf1;color:#0f766e;"><i class="fa-solid fa-rotate"></i></div><div class="sc-value">{{getCount('RESCHEDULED')}}</div><div class="sc-label">Rescheduled</div></div>
+    <div class="stat-card sc-red"><div class="sc-icon" style="background:var(--danger-bg);color:var(--danger);"><i class="fa-solid fa-xmark"></i></div><div class="sc-value">{{getCount('CANCELLED')}}</div><div class="sc-label">Cancelled</div></div>
+  </div>
+
+  <!-- Reschedule Panel -->
+  <div class="card card-pad" style="margin-bottom:16px;border:1.5px solid var(--p-200);background:var(--p-50);" *ngIf="showReschedule">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+      <div style="font-weight:700;font-size:15px;color:var(--p-800);">Reschedule Appointment</div>
+      <button class="btn btn-ghost btn-sm" (click)="showReschedule=false;itemForm.reset()">Close</button>
+    </div>
+    <div style="background:#fff;border:1px solid var(--p-200);border-radius:var(--r);padding:11px 14px;margin-bottom:14px;font-size:13.5px;" *ngIf="selectedAppt">
+      <strong>{{selectedAppt.patient?.name||selectedAppt.patient?.username}}</strong>
+      <span style="color:var(--n-400);margin:0 8px;">→</span>
+      <strong>Dr. {{selectedAppt.doctor?.username}}</strong>
+      <span style="color:var(--n-400);font-size:12px;margin-left:8px;">Currently: {{selectedAppt.appointmentTime|date:'MMM dd, yyyy h:mm a'}}</span>
+    </div>
+    <form [formGroup]="itemForm" (ngSubmit)="onSubmit()">
+      <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end;">
+        <div class="form-group" style="margin:0;">
+          <label class="form-label">Appointment ID</label>
+          <input type="number" class="form-control" formControlName="id" style="background:var(--n-100);" readonly>
+        </div>
+        <div class="form-group" style="margin:0;">
+          <label class="form-label">New Date &amp; Time <span class="form-req">*</span></label>
+          <input type="datetime-local" class="form-control" formControlName="time" [class.is-invalid]="itemForm.get('time')?.invalid&&itemForm.get('time')?.touched">
+        </div>
+        <button type="submit" class="btn btn-warning" [disabled]="itemForm.invalid||isRescheduling"><i class="fa-solid fa-calendar-pen"></i> {{isRescheduling?'Saving...':'Reschedule'}}</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Filters -->
+  <div class="card card-pad-sm" style="margin-bottom:16px;">
+    <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;">
+      <div class="tabs">
+        <button class="tab" [class.active]="filter==='ALL'"         (click)="filter='ALL'">All</button>
+        <button class="tab" [class.active]="filter==='SCHEDULED'"   (click)="filter='SCHEDULED'">Scheduled</button>
+        <button class="tab" [class.active]="filter==='RESCHEDULED'" (click)="filter='RESCHEDULED'">Rescheduled</button>
+        <button class="tab" [class.active]="filter==='COMPLETED'"   (click)="filter='COMPLETED'">Completed</button>
+        <button class="tab" [class.active]="filter==='CANCELLED'"   (click)="filter='CANCELLED'">Cancelled</button>
+      </div>
+      <div class="input-with-icon has-icon-left" style="min-width:220px;">
+        <i class="fa-solid fa-magnifying-glass input-icon-left"></i>
+        <input class="form-control form-control-sm" type="text" placeholder="Search patient, doctor..." [(ngModel)]="searchTerm">
+      </div>
+    </div>
+  </div>
+
+  <div style="text-align:center;padding:48px;" *ngIf="isLoading">
+    <div style="width:36px;height:36px;border:3px solid var(--p-100);border-top-color:var(--p-600);border-radius:50%;animation:spin .7s linear infinite;margin:0 auto;"></div>
+  </div>
+
+  <div class="card" *ngIf="!isLoading&&filteredList.length===0">
+    <div class="empty-state"><div class="empty-icon"><i class="fa-regular fa-calendar"></i></div><div class="empty-title">No appointments</div></div>
+  </div>
+
+  <div class="card" *ngIf="!isLoading&&filteredList.length>0">
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr><th>ID</th><th>Patient</th><th>Doctor</th><th>Date &amp; Time</th><th>Status</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let a of filteredList">
+            <td><span class="badge badge-gray text-mono">{{a.appointmentId||a.id}}</span></td>
+            <td>
+              <div style="font-weight:600;color:var(--n-800);font-size:13.5px;">{{a.patient?.name||a.patient?.username}}</div>
+              <div style="font-size:12px;color:var(--n-400);">{{a.patient?.email}}</div>
+            </td>
+            <td>
+              <div style="font-weight:600;font-size:13.5px;">Dr. {{a.doctor?.username}}</div>
+              <div style="font-size:12px;color:var(--n-400);">{{a.doctor?.specialty}}</div>
+            </td>
+            <td>
+              <div style="font-weight:600;font-size:13.5px;">{{a.appointmentTime|date:'MMM dd, yyyy'}}</div>
+              <div style="font-size:12px;color:var(--n-400);">{{a.appointmentTime|date:'h:mm a'}}</div>
+            </td>
+            <td><span class="badge" [ngClass]="statusClass(a.status)">{{a.status}}</span></td>
+            <td>
+              <div style="display:flex;gap:6px;">
+                <button class="btn btn-ghost btn-sm" *ngIf="a.status!=='CANCELLED'&&a.status!=='COMPLETED'" (click)="openReschedule(a)"><i class="fa-solid fa-calendar-pen"></i> Reschedule</button>
+                <button class="btn btn-ghost-primary btn-sm" *ngIf="a.status==='COMPLETED'" (click)="openRecords(a)"><i class="fa-solid fa-file-medical"></i> Records</button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Medical Records Modal -->
+<div class="modal-overlay" *ngIf="showRecordsModal" (click)="showRecordsModal=false">
+  <div class="modal modal-lg" (click)="$event.stopPropagation()">
+    <div class="modal-hdr">
+      <div>
+        <h2 class="modal-title">Medical Records</h2>
+        <p class="modal-sub">{{recordsAppt?.patient?.name||recordsAppt?.patient?.username}} — {{recordsAppt?.appointmentTime|date:'MMM dd, yyyy'}}</p>
+      </div>
+      <button class="modal-close" (click)="showRecordsModal=false">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div style="text-align:center;padding:24px;" *ngIf="isLoadingRecords">
+        <div style="width:28px;height:28px;border:3px solid var(--p-100);border-top-color:var(--p-600);border-radius:50%;animation:spin .7s linear infinite;margin:0 auto;"></div>
+      </div>
+      <div class="empty-state" style="padding:32px;" *ngIf="!isLoadingRecords&&selectedApptRecords.length===0">
+        <div class="empty-title">No records</div><div class="empty-body">No medical records for this appointment.</div>
+      </div>
+      <div *ngFor="let r of selectedApptRecords;let i=index" style="border:1px solid var(--n-200);border-radius:var(--r-lg);padding:16px;margin-bottom:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <div style="font-weight:700;font-size:13.5px;">Record {{i+1}}</div>
+          <button class="btn btn-ghost btn-sm" (click)="printRecord(r)"><i class="fa-solid fa-print"></i> Print</button>
+        </div>
+        <div class="rec-section" *ngIf="r.diagnosis"><div class="rec-label">Diagnosis</div><div class="rec-value">{{r.diagnosis}}</div></div>
+        <div class="rec-section" *ngIf="r.medicines"><div class="rec-label">Medicines</div><div class="rec-value">{{r.medicines}}</div></div>
+        <div class="rec-section" *ngIf="r.precautions"><div class="rec-label">Precautions</div><div class="rec-value">{{r.precautions}}</div></div>
+        <div class="rec-section" *ngIf="r.notes"><div class="rec-label">Notes</div><div class="rec-value">{{r.notes}}</div></div>
+      </div>
+    </div>
+    <div class="modal-ftr"><button class="btn btn-ghost" (click)="showRecordsModal=false">Close</button></div>
+  </div>
+</div>

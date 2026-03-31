@@ -1,0 +1,211 @@
+<div class="page-content">
+
+  <!-- ================= HEADER ================= -->
+  <div class="page-head">
+    <div class="page-head-left">
+      <h1 class="page-title">My Appointments</h1>
+      <p class="page-sub">View and manage your healthcare appointments</p>
+    </div>
+
+    <div class="page-head-right">
+      <a routerLink="/schedule-appointment" class="btn btn-primary">
+        <i class="fa-solid fa-plus"></i>
+        Book Appointment
+      </a>
+    </div>
+  </div>
+
+  <!-- ================= STATS ================= -->
+  <div class="stats-grid">
+
+    <div class="stat-card sc-blue">
+      <div class="sc-icon">
+        <i class="fa-solid fa-calendar-days"></i>
+      </div>
+      <div class="sc-value">{{ appointmentList.length }}</div>
+      <div class="sc-label">Total</div>
+    </div>
+
+    <div class="stat-card sc-teal">
+      <div class="sc-icon">
+        <i class="fa-solid fa-clock"></i>
+      </div>
+      <div class="sc-value">
+        {{ getCountByStatus('SCHEDULED') + getCountByStatus('RESCHEDULED') }}
+      </div>
+      <div class="sc-label">Upcoming</div>
+    </div>
+
+    <div class="stat-card sc-green">
+      <div class="sc-icon">
+        <i class="fa-solid fa-circle-check"></i>
+      </div>
+      <div class="sc-value">{{ getCountByStatus('COMPLETED') }}</div>
+      <div class="sc-label">Completed</div>
+    </div>
+
+    <div class="stat-card sc-red">
+      <div class="sc-icon">
+        <i class="fa-solid fa-circle-xmark"></i>
+      </div>
+      <div class="sc-value">{{ getCountByStatus('CANCELLED') }}</div>
+      <div class="sc-label">Cancelled</div>
+    </div>
+
+  </div>
+
+  <!-- ================= FILTERS ================= -->
+  <div class="card card-pad-sm mb-4">
+    <div class="filter-row">
+
+      <div class="tabs">
+        <button class="tab" [class.active]="activeTab==='all'"
+                (click)="activeTab='all';currentPage=1">
+          All
+        </button>
+        <button class="tab" [class.active]="activeTab==='upcoming'"
+                (click)="activeTab='upcoming';currentPage=1">
+          Upcoming
+        </button>
+        <button class="tab" [class.active]="activeTab==='completed'"
+                (click)="activeTab='completed';currentPage=1">
+          Completed
+        </button>
+        <button class="tab" [class.active]="activeTab==='cancelled'"
+                (click)="activeTab='cancelled';currentPage=1">
+          Cancelled
+        </button>
+      </div>
+
+      <div class="input-with-icon">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input
+          class="form-control form-control-sm"
+          type="text"
+          placeholder="Search doctor, specialty, status"
+          [(ngModel)]="searchTerm"
+          (input)="currentPage=1" />
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ================= LOADING ================= -->
+  <div class="card" *ngIf="isLoading">
+    <div class="skeleton-wrapper">
+      <div class="skeleton-row" *ngFor="let i of [1,2,3,4,5]"></div>
+    </div>
+  </div>
+
+  <!-- ================= EMPTY ================= -->
+  <div class="card" *ngIf="!isLoading && filteredList.length === 0">
+    <div class="empty-state">
+      <i class="fa-regular fa-calendar-xmark empty-icon"></i>
+      <div class="empty-title">No appointments found</div>
+      <div class="empty-body">
+        You don’t have any {{ activeTab !== 'all' ? activeTab : '' }} appointments.
+      </div>
+      <a routerLink="/schedule-appointment" class="btn btn-primary btn-sm">
+        Book Appointment
+      </a>
+    </div>
+  </div>
+
+  <!-- ================= TABLE ================= -->
+  <div class="card" *ngIf="!isLoading && filteredList.length > 0">
+    <div class="table-wrap">
+
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Appointment ID</th>
+            <th>Doctor</th>
+            <th>Date & Time</th>
+            <th>Status</th>
+            <th style="width:140px">Action</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let a of paginatedList">
+            <td>
+              <span class="badge badge-gray text-mono">
+                {{ a.appointmentId || a.id }}
+              </span>
+            </td>
+
+            <td>
+              <div class="doctor-cell">
+                <div class="avatar">
+                  {{ a.doctor.username.charAt(0).toUpperCase() }}
+                </div>
+                <div>
+                  <div class="doctor-name">Dr. {{ a.doctor.username }}</div>
+                  <div class="doctor-spec">
+                    {{ a.doctor.specialty || 'General Practice' }}
+                  </div>
+                </div>
+              </div>
+            </td>
+
+            <td>
+              <div class="date-main">
+                {{ a.appointmentTime | date:'MMM dd, yyyy' }}
+              </div>
+              <div class="date-sub">
+                {{ a.appointmentTime | date:'h:mm a' }}
+              </div>
+            </td>
+
+            <td>
+              <span class="badge" [ngClass]="statusBadge(a.status)">
+                {{ a.status }}
+              </span>
+            </td>
+
+            <td>
+              <button
+                class="btn btn-danger btn-sm"
+                *ngIf="a.status==='SCHEDULED' || a.status==='RESCHEDULED'"
+                (click)="cancelAppointment(a)">
+                Cancel
+              </button>
+              <span
+                *ngIf="a.status!=='SCHEDULED' && a.status!=='RESCHEDULED'"
+                class="text-muted">
+                —
+              </span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+    </div>
+
+    <!-- ================= PAGINATION ================= -->
+    <div class="pagination" *ngIf="totalPages > 1">
+      <span class="pg-info">{{ filteredList.length }} records</span>
+
+      <button class="pg-btn"
+              [disabled]="currentPage===1"
+              (click)="currentPage=currentPage-1">
+        <i class="fa-solid fa-chevron-left"></i>
+      </button>
+
+      <button class="pg-btn"
+              *ngFor="let p of getPages()"
+              [class.active]="currentPage===p"
+              (click)="currentPage=p">
+        {{ p }}
+      </button>
+
+      <button class="pg-btn"
+              [disabled]="currentPage===totalPages"
+              (click)="currentPage=currentPage+1">
+        <i class="fa-solid fa-chevron-right"></i>
+      </button>
+    </div>
+
+  </div>
+
+</div>

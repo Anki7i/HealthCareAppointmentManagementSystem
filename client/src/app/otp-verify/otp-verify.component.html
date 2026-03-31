@@ -1,0 +1,130 @@
+<div class="otp-page">
+
+  <!-- ── STEP 1: Email Input (LOGIN mode only) ─────────────────────────── -->
+  <div class="otp-card" *ngIf="step === 1">
+    <div class="otp-header">
+      <div class="otp-brand-icon"><i class="fa-solid fa-heart-pulse"></i></div>
+      <h1 class="otp-title">Sign in with OTP</h1>
+      <p class="otp-sub">Enter your registered email to receive a one-time password</p>
+    </div>
+
+    <form [formGroup]="emailForm" (ngSubmit)="sendOtp()" novalidate>
+      <div class="form-group">
+        <label class="form-label">Email Address</label>
+        <div class="input-with-icon has-icon-left">
+          <i class="fa-regular fa-envelope input-icon-left"></i>
+          <input type="email" class="form-control" formControlName="email"
+            placeholder="your-email@example.com" autocomplete="email"
+            [class.is-invalid]="emailForm.get('email')?.invalid && emailForm.get('email')?.touched">
+        </div>
+        <div class="invalid-feedback" *ngIf="emailForm.get('email')?.errors?.['email'] && emailForm.get('email')?.touched">
+          Enter a valid email address
+        </div>
+        <div class="invalid-feedback" *ngIf="emailForm.get('email')?.errors?.['required'] && emailForm.get('email')?.touched">
+          Email is required
+        </div>
+      </div>
+
+      <div class="otp-error" *ngIf="error">
+        <i class="fa-solid fa-circle-exclamation"></i> {{ error }}
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-lg btn-block"
+        [disabled]="emailForm.invalid || isLoading">
+        <span *ngIf="isLoading" class="btn-spin"></span>
+        <i class="fa-solid fa-paper-plane" *ngIf="!isLoading"></i>
+        {{ isLoading ? 'Sending...' : 'Send OTP' }}
+      </button>
+    </form>
+
+    <div class="otp-divider">or</div>
+
+    <button class="btn btn-ghost btn-lg btn-block" (click)="goToLogin()">
+      <i class="fa-solid fa-arrow-left"></i> Back to Password Login
+    </button>
+  </div>
+
+  <!-- ── STEP 2: OTP Input ─────────────────────────────────────────────── -->
+  <div class="otp-card" *ngIf="step === 2">
+    <div class="otp-header">
+      <div class="otp-brand-icon otp-brand-green"><i class="fa-solid fa-shield-halved"></i></div>
+      <h1 class="otp-title">Enter Verification Code</h1>
+      <p class="otp-sub">
+        We sent a 6-digit code to
+        <strong>{{ maskedEmail }}</strong>
+      </p>
+    </div>
+
+    <!-- Success/Info message -->
+    <div class="otp-info" *ngIf="success && !error">
+      <i class="fa-solid fa-circle-info"></i> {{ success }}
+    </div>
+
+    <!-- Timer -->
+    <div class="otp-timer-wrap" *ngIf="timeLeft > 0">
+      <i class="fa-regular fa-clock"></i>
+      Code expires in <strong>{{ timerLabel }}</strong>
+    </div>
+    <div class="otp-timer-wrap otp-expired" *ngIf="timeLeft === 0">
+      <i class="fa-solid fa-triangle-exclamation"></i>
+      Code has expired. Please request a new one.
+    </div>
+
+    <!-- 6 Digit Boxes -->
+    <form [formGroup]="otpForm" (ngSubmit)="verifyOtp()" novalidate>
+      <div class="otp-inputs" (paste)="onPaste($event)">
+        <input *ngFor="let n of [0,1,2,3,4,5]"
+          [id]="'otp-d' + n"
+          class="otp-digit"
+          type="text"
+          inputmode="numeric"
+          maxlength="1"
+          autocomplete="one-time-code"
+          [formControlName]="'d' + n"
+          (input)="onDigitInput($event, n)"
+          (keydown)="onDigitKeydown($event, n)"
+          [class.otp-digit-filled]="otpForm.get('d' + n)?.value">
+      </div>
+      <div style="text-align:center;font-size:11.5px;color:var(--n-400);margin-top:6px;">
+        You can also paste your OTP code
+      </div>
+
+      <div class="otp-error" *ngIf="error" style="margin-top:14px;">
+        <i class="fa-solid fa-circle-exclamation"></i> {{ error }}
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-lg btn-block"
+        style="margin-top:20px;"
+        [disabled]="otpForm.invalid || isLoading || timeLeft === 0">
+        <span *ngIf="isLoading" class="btn-spin"></span>
+        <i class="fa-solid fa-check-circle" *ngIf="!isLoading"></i>
+        {{ isLoading ? 'Verifying...' : (mode === 'LOGIN' ? 'Verify & Sign In' : 'Verify Email') }}
+      </button>
+    </form>
+
+    <!-- Resend + Back -->
+    <div class="otp-actions">
+      <div class="otp-resend">
+        Didn't receive it?
+        <button class="otp-resend-btn"
+          [disabled]="timeLeft > 0 && timeLeft < 270 || isResending"
+          (click)="resendOtp()">
+          <span *ngIf="isResending" class="btn-spin" style="width:12px;height:12px;border-color:rgba(99,102,241,.3);border-top-color:var(--p-600);"></span>
+          {{ isResending ? 'Sending...' : 'Resend OTP' }}
+        </button>
+        <span style="font-size:12px;color:var(--n-400);" *ngIf="timeLeft > 270">
+          (available in {{ timerLabel }})
+        </span>
+      </div>
+      <button class="btn btn-ghost btn-sm" (click)="goBack()" *ngIf="mode === 'LOGIN'">
+        <i class="fa-solid fa-arrow-left"></i> Change Email
+      </button>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <p class="otp-footer">
+    <i class="fa-solid fa-lock" style="margin-right:5px;"></i>
+    OTPs are one-time use and expire in {{ validMins }} minutes
+  </p>
+</div>

@@ -1,0 +1,300 @@
+/* =================================================
+   PAGE LAYOUT
+================================================= */
+.page-content {
+  padding: 24px;
+  background: #f8fafc; /* $bg-gray */
+}
+
+/* =================================================
+   HEADER
+================================================= */
+.page-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 22px;
+}
+
+.page-title {
+  font-size: 26px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.page-sub {
+  font-size: 14px;
+  color: #64748b;
+}
+
+/* =================================================
+   BUTTONS
+================================================= */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 10px;
+  cursor: pointer;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  transition: 200ms cubic-bezier(0.4,0,0.2,1);
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #0284c7, #0369a1);
+  border-color: #0284c7;
+  color: #ffffff;
+  box-shadow: 0 4px 6px -1px rgba(0,0,0,.1);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: #475569;
+}
+
+.btn-lg {
+  padding: 10px 18px;
+  font-size: 14px;
+}
+
+.btn-block {
+  width: 100%;
+  justify-content: center;
+}
+
+.btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 14px rgba(0,0,0,.12);
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* =================================================
+   CARD
+================================================= */
+.card {
+  background: #ffffff;
+  border-radius: 16px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 10px 15px -3px rgba(0,0,0,.1);
+}
+
+.card-hdr {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.card-hdr-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.card-body {
+  padding: 22px;
+}
+
+/* =================================================
+   INPUT WITH ICON
+================================================= */
+.input-with-icon {
+  position: relative;
+}
+
+.input-icon-left {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 13px;
+  color: #94a3b8;
+}
+
+.has-icon-left input {
+  padding-left: 32px;
+}
+
+/* =================================================
+   FORM
+================================================= */
+.form-group {
+  margin-bottom: 16px;
+}
+
+.form-label {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #475569;
+  margin-bottom: 4px;
+}
+
+.form-hint {
+  font-size: 11.5px;
+  color: #94a3b8;
+  margin-top: 4px;
+}
+
+.form-req {
+  color: #dc2626;
+}
+
+.form-control {
+  width: 100%;
+  padding: 8px 10px;
+  font-size: 13px;
+  border-radius: 10px;
+  border: 1px solid #e2e8f0;
+  transition: 200ms cubic-bezier(0.4,0,0.2,1);
+}
+
+.form-control-sm {
+  height: 34px;
+}
+
+.form-control:focus {
+  outline: none;
+  border-color: #0284c7;
+  box-shadow: 0 0 0 3px rgba(2,132,199,.15);
+}
+
+.form-control.is-invalid {
+  border-color: #dc2626;
+}
+
+/* =================================================
+   DOCTOR LIST
+================================================= */
+.doc-option {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  cursor: pointer;
+  transition: 200ms ease;
+}
+
+.doc-option:hover {
+  background: #f1f5f9;
+}
+
+.doc-option.selected {
+  border-color: #0284c7;
+  background: #e0f2fe;
+}
+
+.doc-check {
+  color: #16a34a;
+  font-size: 18px;
+}
+
+/* =================================================
+   AVATARS
+================================================= */
+.av {
+  border-radius: 50%;
+  color: #ffffff;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.av-40 {
+  width: 40px;
+  height: 40px;
+}
+
+/* =================================================
+   SLOT CHIPS
+================================================= */
+.slot-chip {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  font-size: 11.5px;
+}
+
+.slot-day {
+  font-weight: 700;
+  color: #0284c7;
+}
+
+.slot-time {
+  color: #475569;
+}
+
+/* =================================================
+   EMPTY STATE
+================================================= */
+.empty-state {
+  text-align: center;
+}
+
+.empty-icon {
+  font-size: 34px;
+  color: #94a3b8;
+  margin-bottom: 8px;
+}
+
+.empty-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: #475569;
+}
+
+.empty-body {
+  font-size: 13px;
+  color: #94a3b8;
+  margin-top: 4px;
+}
+
+/* =================================================
+   SKELETON
+================================================= */
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    #e2e8f0,
+    #f1f5f9,
+    #e2e8f0
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* =================================================
+   SPINNER
+================================================= */
+.btn-spinner {
+  display: inline-block;
+}
+
+/* =================================================
+   RESPONSIVE
+================================================= */
+@media (max-width: 900px) {
+  .page-content > div[style*="grid-template-columns"] {
+    grid-template-columns: 1fr !important;
+  }
+}

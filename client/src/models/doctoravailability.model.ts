@@ -1,0 +1,1 @@
+export interface DoctorAvailability { id?: number; dayOfWeek: string; startTime: string; endTime: string; }

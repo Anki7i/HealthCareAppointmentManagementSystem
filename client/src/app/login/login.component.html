@@ -1,0 +1,104 @@
+<div class="auth-layout">
+  <!-- Left panel -->
+  <div class="auth-left">
+    <div class="auth-left-inner">
+      <div class="auth-logo">
+        <div class="auth-logo-icon"><i class="fa-solid fa-heart-pulse"></i></div>
+        <div>
+          <div class="auth-logo-name">HealthCare HMS</div>
+          <div class="auth-logo-sub">Management System</div>
+        </div>
+      </div>
+
+      <div class="auth-card">
+        <div class="auth-card-head">
+          <h1 class="auth-title">Welcome back</h1>
+          <p class="auth-subtitle">Sign in to your healthcare portal</p>
+        </div>
+
+        <form [formGroup]="itemForm" (ngSubmit)="onSubmit()" novalidate>
+          <div class="form-group">
+            <label class="form-label">Username</label>
+            <div class="input-with-icon has-icon-left">
+              <i class="fa-solid fa-user input-icon-left"></i>
+              <input type="text" class="form-control" formControlName="username"
+                placeholder="Enter your username" autocomplete="username"
+                [class.is-invalid]="itemForm.get('username')?.invalid && itemForm.get('username')?.touched">
+            </div>
+            <div class="invalid-feedback" *ngIf="itemForm.get('username')?.invalid && itemForm.get('username')?.touched">
+              <i class="fa-solid fa-circle-exclamation"></i> Username is required
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Password</label>
+            <div style="position:relative;">
+              <div class="input-with-icon has-icon-left">
+                <i class="fa-solid fa-lock input-icon-left"></i>
+                <input [type]="showPwd?'text':'password'" class="form-control"
+                  formControlName="password" placeholder="Enter your password"
+                  autocomplete="current-password" style="padding-right:44px;"
+                  [class.is-invalid]="itemForm.get('password')?.invalid && itemForm.get('password')?.touched">
+              </div>
+              <button type="button" class="pwd-toggle" (click)="showPwd=!showPwd">
+                <i class="fa-solid" [ngClass]="showPwd?'fa-eye-slash':'fa-eye'"></i>
+              </button>
+            </div>
+            <div class="invalid-feedback" *ngIf="itemForm.get('password')?.invalid && itemForm.get('password')?.touched">
+              <i class="fa-solid fa-circle-exclamation"></i> Password is required
+            </div>
+          </div>
+
+          <!-- Email not verified error -->
+          <div *ngIf="notVerified" style="background:#fef3c7;border:1px solid #fde68a;border-radius:var(--r);padding:11px 14px;margin-bottom:14px;font-size:13px;color:var(--warning-text);">
+            <i class="fa-solid fa-triangle-exclamation" style="margin-right:6px;"></i>
+            Email not verified.
+            <a [routerLink]="['/otp-verify']" [queryParams]="{mode:'REGISTRATION', email: lastEmail}"
+              style="color:var(--p-600);font-weight:700;margin-left:4px;">
+              Verify now →
+            </a>
+          </div>
+
+          <div class="auth-error" *ngIf="errorMessage && !notVerified">
+            <i class="fa-solid fa-circle-exclamation"></i> {{ errorMessage }}
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-lg btn-block"
+            [disabled]="itemForm.invalid || isLoading" style="margin-top:4px;">
+            <span *ngIf="isLoading" class="btn-spinner"></span>
+            <i class="fa-solid fa-arrow-right-to-bracket" *ngIf="!isLoading"></i>
+            {{ isLoading ? 'Signing in...' : 'Sign In' }}
+          </button>
+        </form>
+
+        <!-- OTP Option -->
+        <div class="auth-divider"><span>or</span></div>
+
+        <a routerLink="/otp-verify" [queryParams]="{mode:'LOGIN'}" class="btn btn-ghost btn-lg btn-block">
+          <i class="fa-solid fa-shield-halved"></i>
+          Sign in with OTP
+        </a>
+
+        <div style="text-align:center;margin-top:18px;font-size:13.5px;color:var(--n-500);">
+          New here?
+          <a routerLink="/registration" style="color:var(--p-600);font-weight:700;margin-left:4px;">Create an account</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right decorative panel -->
+  <div class="auth-right">
+    <div class="auth-right-content">
+      <div class="auth-feature-list">
+        <div class="af-item" *ngFor="let f of features">
+          <div class="af-icon"><i class="fa-solid {{f.icon}}"></i></div>
+          <div>
+            <div class="af-title">{{ f.title }}</div>
+            <div class="af-body">{{ f.body }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,45 @@
+<div class="chatbot-float">
+  <!-- Window -->
+  <div class="chatbot-window" *ngIf="isOpen">
+    <div class="chatbot-hdr">
+      <div class="av av-32" style="background:rgba(255,255,255,0.15);font-size:14px;flex-shrink:0;"><i class="fa-solid fa-robot" style="color:#fff;"></i></div>
+      <div style="flex:1;">
+        <div class="ch-title">HMS Assistant</div>
+        <div class="ch-status"><div class="ch-dot"></div> Online</div>
+      </div>
+      <button class="modal-close" style="background:rgba(255,255,255,0.1);color:#fff;" (click)="closeChat()">&times;</button>
+    </div>
+
+    <!-- Suggestions (first view) -->
+    <div class="chatbot-suggestions" *ngIf="messages.length<=1">
+      <div class="sug-chip" *ngFor="let s of suggestions" (click)="usesSuggestion(s)">{{s}}</div>
+    </div>
+
+    <!-- Messages -->
+    <div class="chatbot-msgs" #chatMessages>
+      <div *ngFor="let msg of messages" class="chat-msg" [ngClass]="msg.role==='user'?'msg-user':'msg-ai'">
+        <div>{{msg.content}}</div>
+        <div class="msg-time">{{msg.time}}</div>
+      </div>
+      <div class="chat-msg msg-ai" *ngIf="isTyping">
+        <div class="typing-dots">
+          <span></span><span></span><span></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Input -->
+    <div class="chatbot-input">
+      <input class="form-control form-control-sm" type="text" placeholder="Ask me anything..."
+        [(ngModel)]="inputText" (keydown)="onKeydown($event)" [disabled]="isTyping" style="flex:1;">
+      <button class="btn btn-primary btn-icon btn-sm" (click)="sendMessage()" [disabled]="!inputText.trim()||isTyping">
+        <i class="fa-solid fa-paper-plane" style="font-size:13px;"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Toggle Button -->
+  <button class="chatbot-btn" (click)="toggleChat()" [title]="isOpen?'Close chat':'Open AI Assistant'">
+    <i class="fa-solid" [ngClass]="isOpen?'fa-xmark':'fa-robot'"></i>
+  </button>
+</div>

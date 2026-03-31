@@ -1,0 +1,208 @@
+<div class="page-content">
+  <div class="page-head">
+    <div class="page-head-left">
+      <h1 class="page-title">Appointments</h1>
+      <p class="page-sub">Manage consultations and patient records</p>
+    </div>
+    <div class="page-head-right">
+      <a routerLink="/doctor-availability" class="btn btn-ghost"><i class="fa-solid fa-clock"></i> Availability</a>
+      <button class="btn btn-ghost-primary" (click)="getAppointments()"><i class="fa-solid fa-rotate-right"></i> Refresh</button>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-grid">
+    <div class="stat-card sc-blue">
+      <div class="sc-icon" style="background:var(--p-50);color:var(--p-600);"><i class="fa-solid fa-calendar"></i></div>
+      <div class="sc-value">{{appointmentList.length}}</div><div class="sc-label">Total</div>
+    </div>
+    <div class="stat-card sc-amber">
+      <div class="sc-icon" style="background:var(--warning-bg);color:var(--warning);"><i class="fa-solid fa-hourglass-half"></i></div>
+      <div class="sc-value">{{getCountByStatus('SCHEDULED')}}</div><div class="sc-label">Scheduled</div>
+    </div>
+    <div class="stat-card sc-teal">
+      <div class="sc-icon" style="background:#ccfbf1;color:#0f766e;"><i class="fa-solid fa-rotate"></i></div>
+      <div class="sc-value">{{getCountByStatus('RESCHEDULED')}}</div><div class="sc-label">Rescheduled</div>
+    </div>
+    <div class="stat-card sc-green">
+      <div class="sc-icon" style="background:var(--success-bg);color:var(--success);"><i class="fa-solid fa-check"></i></div>
+      <div class="sc-value">{{getCountByStatus('COMPLETED')}}</div><div class="sc-label">Completed</div>
+    </div>
+  </div>
+
+  <!-- Filter -->
+  <div class="card card-pad-sm" style="margin-bottom:16px;">
+    <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;">
+      <div class="tabs">
+        <button class="tab" [class.active]="activeTab==='all'"       (click)="activeTab='all'">All</button>
+        <button class="tab" [class.active]="activeTab==='today'"     (click)="activeTab='today'">Today</button>
+        <button class="tab" [class.active]="activeTab==='upcoming'"  (click)="activeTab='upcoming'">Upcoming</button>
+        <button class="tab" [class.active]="activeTab==='completed'" (click)="activeTab='completed'">Past</button>
+      </div>
+      <div class="input-with-icon has-icon-left" style="min-width:220px;">
+        <i class="fa-solid fa-magnifying-glass input-icon-left"></i>
+        <input class="form-control form-control-sm" type="text" placeholder="Search patient..." [(ngModel)]="searchTerm">
+      </div>
+    </div>
+  </div>
+
+  <div style="text-align:center;padding:48px;" *ngIf="isLoading">
+    <div style="width:36px;height:36px;border:3px solid var(--p-100);border-top-color:var(--p-600);border-radius:50%;animation:spin .7s linear infinite;margin:0 auto;"></div>
+  </div>
+
+  <div class="card" *ngIf="!isLoading&&filteredList.length===0">
+    <div class="empty-state"><div class="empty-icon"><i class="fa-regular fa-calendar"></i></div><div class="empty-title">No appointments</div></div>
+  </div>
+
+  <div class="card" *ngIf="!isLoading&&filteredList.length>0">
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr><th>Patient</th><th>Date &amp; Time</th><th>Contact</th><th>Status</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let a of filteredList">
+            <td>
+              <div style="display:flex;align-items:center;gap:10px;">
+                <div class="av av-36" [style.background]="avatarColor(a.patient?.username)">{{(a.patient?.name||a.patient?.username||'P').charAt(0).toUpperCase()}}</div>
+                <div>
+                  <div style="font-weight:700;font-size:13.5px;color:var(--n-800);">{{a.patient?.name||a.patient?.username}}</div>
+                  <div style="font-size:12px;color:var(--n-400);">{{a.patient?.age?a.patient.age+' yrs':''}}{{a.patient?.gender?' · '+a.patient.gender:''}}</div>
+                </div>
+              </div>
+            </td>
+            <td>
+              <div style="font-weight:600;font-size:13.5px;">{{a.appointmentTime|date:'EEE, MMM dd'}}</div>
+              <div style="font-size:12px;color:var(--n-400);">{{a.appointmentTime|date:'h:mm a'}}</div>
+            </td>
+            <td>
+              <div style="font-size:12px;color:var(--n-600);">{{a.patient?.email}}</div>
+              <div style="font-size:12px;color:var(--n-400);">{{a.patient?.phone}}</div>
+            </td>
+            <td><span class="badge" [ngClass]="statusBadge(a.status)">{{a.status}}</span></td>
+            <td>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button class="btn btn-ghost btn-sm" (click)="openStatusModal(a)" title="Update status"><i class="fa-solid fa-pen-to-square"></i> Update</button>
+                <button class="btn btn-ghost-primary btn-sm" (click)="openRecordModal(a)" title="Add record"><i class="fa-solid fa-plus"></i> Record</button>
+                <button class="btn btn-ghost btn-sm" (click)="openPatientHistory(a)" title="History"><i class="fa-solid fa-clock-rotate-left"></i></button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Status Modal -->
+<div class="modal-overlay" *ngIf="showStatusModal" (click)="showStatusModal=false">
+  <div class="modal" (click)="$event.stopPropagation()">
+    <div class="modal-hdr">
+      <div>
+        <h2 class="modal-title">Update Appointment</h2>
+        <p class="modal-sub">{{selectedAppt?.patient?.name||selectedAppt?.patient?.username}}</p>
+      </div>
+      <button class="modal-close" (click)="showStatusModal=false">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Status</label>
+        <select class="form-select" [(ngModel)]="newStatus">
+          <option value="SCHEDULED">Scheduled</option>
+          <option value="COMPLETED">Completed</option>
+          <option value="CANCELLED">Cancelled</option>
+          <option value="MISSED">Missed</option>
+          <option value="RESCHEDULED">Rescheduled</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Consultation Notes</label>
+        <textarea class="form-control" rows="4" [(ngModel)]="consultNotes" placeholder="Add consultation notes, observations, follow-up instructions..."></textarea>
+      </div>
+    </div>
+    <div class="modal-ftr">
+      <button class="btn btn-ghost" (click)="showStatusModal=false">Cancel</button>
+      <button class="btn btn-primary" (click)="updateStatus()" [disabled]="isUpdating">
+        <span *ngIf="isUpdating" style="width:13px;height:13px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;display:inline-block;"></span>
+        <i class="fa-solid fa-check" *ngIf="!isUpdating"></i>
+        {{isUpdating?'Saving...':'Save Changes'}}
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Record Modal -->
+<div class="modal-overlay" *ngIf="showRecordModal" (click)="showRecordModal=false">
+  <div class="modal modal-lg" (click)="$event.stopPropagation()">
+    <div class="modal-hdr">
+      <div>
+        <h2 class="modal-title">Add Medical Record</h2>
+        <p class="modal-sub">{{selectedAppt?.patient?.name||selectedAppt?.patient?.username}}</p>
+      </div>
+      <button class="modal-close" (click)="showRecordModal=false">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Diagnosis <span class="form-req">*</span></label>
+        <input type="text" class="form-control" [(ngModel)]="medForm.diagnosis" placeholder="Primary diagnosis">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Description</label>
+        <textarea class="form-control" rows="3" [(ngModel)]="medForm.description" placeholder="Detailed description..."></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label"><i class="fa-solid fa-pills" style="margin-right:5px;color:var(--p-400);"></i>Medicines / Prescription</label>
+        <textarea class="form-control" rows="3" [(ngModel)]="medForm.medicines" placeholder="e.g. Amoxicillin 500mg — twice daily for 7 days&#10;Paracetamol 500mg — as needed for fever"></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Precautions</label>
+        <textarea class="form-control" rows="2" [(ngModel)]="medForm.precautions" placeholder="Dietary restrictions, follow-up dates..."></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Notes</label>
+        <textarea class="form-control" rows="2" [(ngModel)]="medForm.notes" placeholder="Additional notes..."></textarea>
+      </div>
+    </div>
+    <div class="modal-ftr">
+      <button class="btn btn-ghost" (click)="showRecordModal=false">Cancel</button>
+      <button class="btn btn-success" (click)="addRecord()" [disabled]="isAddingRecord||!medForm.diagnosis">
+        <i class="fa-solid fa-floppy-disk"></i>
+        {{isAddingRecord?'Saving...':'Save Record'}}
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Patient History Modal -->
+<div class="modal-overlay" *ngIf="showHistoryModal" (click)="showHistoryModal=false">
+  <div class="modal modal-lg" (click)="$event.stopPropagation()">
+    <div class="modal-hdr">
+      <div>
+        <h2 class="modal-title">Patient History</h2>
+        <p class="modal-sub">{{historyPatient?.name||historyPatient?.username}}</p>
+      </div>
+      <button class="modal-close" (click)="showHistoryModal=false">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div style="text-align:center;padding:24px;" *ngIf="isLoadingHistory">
+        <div style="width:28px;height:28px;border:3px solid var(--p-100);border-top-color:var(--p-600);border-radius:50%;animation:spin .7s linear infinite;margin:0 auto;"></div>
+      </div>
+      <div class="empty-state" style="padding:32px;" *ngIf="!isLoadingHistory&&patientHistory.length===0">
+        <div class="empty-icon"><i class="fa-solid fa-file-medical"></i></div>
+        <div class="empty-title">No history found</div>
+      </div>
+      <div *ngFor="let r of patientHistory;let i=index" style="border:1px solid var(--n-200);border-radius:var(--r-lg);padding:16px;margin-bottom:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <div style="font-weight:700;font-size:13.5px;">Record {{i+1}}</div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <span style="font-size:12px;color:var(--n-400);">{{r.recordDate|date:'MMM dd, yyyy'}}</span>
+            <button class="btn btn-ghost btn-sm" (click)="printRecord(r)"><i class="fa-solid fa-print"></i></button>
+          </div>
+        </div>
+        <div class="rec-section" *ngIf="r.diagnosis"><div class="rec-label">Diagnosis</div><div class="rec-value">{{r.diagnosis}}</div></div>
+        <div class="rec-section" *ngIf="r.medicines"><div class="rec-label">Medicines</div><div class="rec-value">{{r.medicines}}</div></div>
+      </div>
+    </div>
+    <div class="modal-ftr"><button class="btn btn-ghost" (click)="showHistoryModal=false">Close</button></div>
+  </div>
+</div>

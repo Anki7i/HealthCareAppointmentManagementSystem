@@ -1,0 +1,91 @@
+<div class="page-content">
+  <div class="page-head">
+    <div class="page-head-left">
+      <h1 class="page-title">Medical Records</h1>
+      <p class="page-sub">Your complete health history and prescriptions</p>
+    </div>
+  </div>
+
+  <!-- Skeleton -->
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:16px;" *ngIf="isLoading">
+    <div class="skeleton skeleton-card" *ngFor="let i of [1,2,3,4,5,6]"></div>
+  </div>
+
+  <div class="card" *ngIf="!isLoading&&records.length===0">
+    <div class="empty-state">
+      <div class="empty-icon"><i class="fa-solid fa-file-medical"></i></div>
+      <div class="empty-title">No records yet</div>
+      <div class="empty-body">Your doctor will add medical records after each consultation.</div>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:16px;" *ngIf="!isLoading&&records.length>0">
+    <div class="card record-card" *ngFor="let r of records" (click)="selected=r">
+      <div style="padding:18px 20px 14px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div class="av av-36" style="background:var(--success);font-size:13px;">Dr</div>
+            <div>
+              <div style="font-weight:700;font-size:13.5px;color:var(--n-800);">Dr. {{r.doctor?.username}}</div>
+              <div style="font-size:11.5px;color:var(--n-400);">{{r.recordDate|date:'MMM dd, yyyy'}}</div>
+            </div>
+          </div>
+          <button class="btn btn-ghost btn-sm" (click)="$event.stopPropagation();printRecord(r)"><i class="fa-solid fa-print"></i></button>
+        </div>
+        <div style="background:var(--n-50);border-radius:var(--r-sm);padding:10px 12px;margin-bottom:10px;">
+          <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--n-500);margin-bottom:3px;">Diagnosis</div>
+          <div style="font-size:13.5px;color:var(--n-800);">{{r.diagnosis||'—'}}</div>
+        </div>
+        <div style="font-size:12px;color:var(--n-500);" *ngIf="r.medicines"><i class="fa-solid fa-pills" style="margin-right:5px;color:var(--p-400);"></i>{{r.medicines|slice:0:60}}{{r.medicines.length>60?'...':''}}</div>
+      </div>
+      <div style="border-top:1px solid var(--n-100);padding:10px 20px;">
+        <button class="btn btn-ghost-primary btn-sm btn-block" (click)="$event.stopPropagation();selected=r">
+          <i class="fa-solid fa-eye"></i> View Full Record
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Full Record Modal -->
+<div class="modal-overlay" *ngIf="selected" (click)="selected=null">
+  <div class="modal modal-lg" (click)="$event.stopPropagation()">
+    <div class="modal-hdr">
+      <div>
+        <h2 class="modal-title">Medical Record</h2>
+        <p class="modal-sub">{{selected.recordDate|date:'MMMM dd, yyyy, h:mm a'}}</p>
+      </div>
+      <div style="display:flex;gap:8px;align-items:flex-start;">
+        <button class="btn btn-ghost btn-sm" (click)="printRecord(selected)"><i class="fa-solid fa-print"></i> Print</button>
+        <button class="modal-close" (click)="selected=null">&times;</button>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;">
+        <div style="background:var(--n-50);border-radius:var(--r);padding:12px 14px;">
+          <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--n-500);margin-bottom:6px;">Physician</div>
+          <div class="flex items-center gap-2">
+            <div class="av av-32" style="background:var(--success);">Dr</div>
+            <div>
+              <div style="font-weight:700;font-size:13.5px;">Dr. {{selected.doctor?.name||selected.doctor?.username}}</div>
+              <div style="font-size:12px;color:var(--n-500);">{{selected.doctor?.specialty}}</div>
+            </div>
+          </div>
+        </div>
+        <div style="background:var(--p-50);border-radius:var(--r);padding:12px 14px;">
+          <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--p-600);margin-bottom:4px;">Appointment</div>
+          <div style="font-size:13px;color:var(--p-800);">{{selected.recordDate|date:'MMM dd, yyyy'}}</div>
+          <div style="font-size:12px;color:var(--p-600);">Record #{{selected.id}}</div>
+        </div>
+      </div>
+      <div class="rec-section"><div class="rec-label">Diagnosis</div><div class="rec-value">{{selected.diagnosis||'—'}}</div></div>
+      <div class="rec-section" *ngIf="selected.description"><div class="rec-label">Description</div><div class="rec-value">{{selected.description}}</div></div>
+      <div class="rec-section" *ngIf="selected.medicines"><div class="rec-label"><i class="fa-solid fa-pills" style="margin-right:5px;"></i>Medicines Prescribed</div><div class="rec-value">{{selected.medicines}}</div></div>
+      <div class="rec-section" *ngIf="selected.precautions"><div class="rec-label"><i class="fa-solid fa-triangle-exclamation" style="margin-right:5px;"></i>Precautions</div><div class="rec-value">{{selected.precautions}}</div></div>
+      <div class="rec-section" *ngIf="selected.notes"><div class="rec-label">Notes</div><div class="rec-value">{{selected.notes}}</div></div>
+    </div>
+    <div class="modal-ftr">
+      <button class="btn btn-ghost" (click)="selected=null">Close</button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,100 @@
+<div class="page-content">
+  <div class="page-head">
+    <div class="page-head-left">
+      <h1 class="page-title">Book Appointment</h1>
+      <p class="page-sub">Find a doctor and schedule your visit</p>
+    </div>
+    <a routerLink="/patient-appointments" class="btn btn-ghost"><i class="fa-solid fa-arrow-left"></i> My Appointments</a>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start;">
+
+    <!-- Doctor list -->
+    <div class="card">
+      <div class="card-hdr" style="padding:18px 22px 14px;">
+        <span class="card-hdr-title"><i class="fa-solid fa-user-doctor" style="color:var(--p-500);margin-right:6px;"></i>Available Doctors</span>
+        <span style="font-size:12px;color:var(--n-400);">{{doctors.length}} found</span>
+      </div>
+      <div class="card-body">
+        <div class="input-with-icon has-icon-left form-group">
+          <i class="fa-solid fa-magnifying-glass input-icon-left"></i>
+          <input class="form-control form-control-sm" type="text" placeholder="Search by name or specialty..." [(ngModel)]="docSearch" (input)="onSearchChange()">
+        </div>
+
+        <div *ngIf="isLoadingDoctors" style="display:flex;flex-direction:column;gap:10px;">
+          <div class="skeleton" style="height:68px;border-radius:var(--r-lg);" *ngFor="let i of [1,2,3]"></div>
+        </div>
+
+        <div class="empty-state" style="padding:32px 16px;" *ngIf="!isLoadingDoctors&&doctors.length===0">
+          <div class="empty-icon"><i class="fa-solid fa-user-doctor"></i></div>
+          <div class="empty-title">No doctors found</div>
+          <div class="empty-body">{{docSearch?'Try different keywords':'No approved doctors available'}}</div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:8px;max-height:420px;overflow-y:auto;" *ngIf="!isLoadingDoctors&&doctors.length>0">
+          <div class="doc-option" *ngFor="let doc of doctors"
+            [class.selected]="selectedDoctor?.id===doc.id"
+            (click)="selectDoctor(doc)">
+            <div class="av av-40" [style.background]="'hsl('+((doc.id*73)%360)+',65%,50%)'">{{(doc.name||doc.username)?.charAt(0)?.toUpperCase()}}</div>
+            <div style="flex:1;min-width:0;">
+              <div style="font-weight:700;color:var(--n-800);font-size:14px;">Dr. {{doc.name||doc.username}}</div>
+              <div style="font-size:12px;color:var(--n-500);">{{doc.specialty||'General Practitioner'}}<span *ngIf="doc.experience"> &bull; {{doc.experience}} yrs exp</span></div>
+              <div style="font-size:11.5px;color:var(--n-400);" *ngIf="doc.availability"><i class="fa-regular fa-clock" style="margin-right:4px;"></i>{{doc.availability}}</div>
+            </div>
+            <div class="doc-check" *ngIf="selectedDoctor?.id===doc.id"><i class="fa-solid fa-check"></i></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Booking form -->
+    <div class="card">
+      <div class="card-hdr" style="padding:18px 22px 14px;">
+        <span class="card-hdr-title"><i class="fa-solid fa-calendar-plus" style="color:var(--p-500);margin-right:6px;"></i>Appointment Details</span>
+      </div>
+      <div class="card-body">
+        <!-- Selected doctor preview -->
+        <div style="background:var(--p-50);border:1.5px solid var(--p-200);border-radius:var(--r-lg);padding:13px 15px;margin-bottom:18px;display:flex;align-items:center;gap:11px;" *ngIf="selectedDoctor">
+          <div class="av av-40" [style.background]="'hsl('+((selectedDoctor.id*73)%360)+',65%,50%)'">{{(selectedDoctor.name||selectedDoctor.username)?.charAt(0)?.toUpperCase()}}</div>
+          <div>
+            <div style="font-weight:700;color:var(--p-800);font-size:14px;">Dr. {{selectedDoctor.name||selectedDoctor.username}}</div>
+            <div style="font-size:12px;color:var(--p-600);">{{selectedDoctor.specialty}}</div>
+          </div>
+          <i class="fa-solid fa-circle-check" style="color:var(--success);margin-left:auto;font-size:18px;"></i>
+        </div>
+        <div style="border:2px dashed var(--n-200);border-radius:var(--r-lg);padding:20px;text-align:center;color:var(--n-400);font-size:13.5px;margin-bottom:18px;" *ngIf="!selectedDoctor">
+          <i class="fa-solid fa-hand-pointer" style="font-size:20px;margin-bottom:8px;display:block;"></i>
+          Select a doctor from the list
+        </div>
+
+        <!-- Availability chips -->
+        <div *ngIf="selectedDoctor&&doctorAvailability.length>0" style="margin-bottom:18px;">
+          <div class="form-label">Available Hours</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            <div class="slot-chip" *ngFor="let s of doctorAvailability">
+              <span class="slot-day">{{getDayLabel(s.dayOfWeek)}}</span>
+              <span class="slot-time">{{s.startTime}} – {{s.endTime}}</span>
+            </div>
+          </div>
+        </div>
+
+        <form [formGroup]="itemForm" (ngSubmit)="onSubmit()" novalidate>
+          <input type="hidden" formControlName="patientId">
+          <input type="hidden" formControlName="doctorId">
+          <div class="form-group">
+            <label class="form-label">Date &amp; Time <span class="form-req">*</span></label>
+            <input type="datetime-local" class="form-control" formControlName="time" [min]="minDateTime"
+              [disabled]="!selectedDoctor"
+              [class.is-invalid]="itemForm.get('time')?.invalid&&itemForm.get('time')?.touched">
+            <div class="form-hint">Must be at least 30 minutes from now</div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-lg btn-block" [disabled]="itemForm.invalid||isLoading||!selectedDoctor">
+            <span *ngIf="isLoading" class="btn-spinner" style="width:15px;height:15px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;"></span>
+            <i class="fa-solid fa-calendar-check" *ngIf="!isLoading"></i>
+            {{isLoading?'Booking...':'Confirm Appointment'}}
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,260 @@
+<div class="page-content">
+  <div class="page-head">
+    <div class="page-head-left">
+      <h1 class="page-title">Dashboard</h1>
+      <p class="page-sub">System overview, analytics, and administration</p>
+    </div>
+    <div class="page-head-right">
+      <button class="btn btn-ghost btn-sm" (click)="loadAll()"><i class="fa-solid fa-rotate-right"></i> Refresh</button>
+      <div class="input-with-icon has-icon-left" style="min-width:220px;">
+        <i class="fa-solid fa-magnifying-glass input-icon-left"></i>
+        <input class="form-control form-control-sm" type="text" placeholder="Search users..." [(ngModel)]="searchTerm">
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading skeletons -->
+  <ng-container *ngIf="isLoading">
+    <div class="stats-grid">
+      <div class="skeleton skeleton-card" *ngFor="let i of [1,2,3,4]"></div>
+    </div>
+  </ng-container>
+
+  <ng-container *ngIf="!isLoading">
+
+    <!-- Metrics -->
+    <div class="stats-grid">
+      <div class="stat-card sc-blue">
+        <div class="sc-icon" style="background:var(--p-50);color:var(--p-600);"><i class="fa-solid fa-users"></i></div>
+        <div class="sc-value">{{stats.totalUsers||0}}</div>
+        <div class="sc-label">Total Users</div>
+        <div class="sc-sub">{{stats.activeUsers||0}} active · {{stats.inactiveUsers||0}} inactive</div>
+      </div>
+      <div class="stat-card sc-green">
+        <div class="sc-icon" style="background:var(--success-bg);color:var(--success);"><i class="fa-solid fa-user-injured"></i></div>
+        <div class="sc-value">{{stats.totalPatients||0}}</div>
+        <div class="sc-label">Patients</div>
+      </div>
+      <div class="stat-card sc-teal">
+        <div class="sc-icon" style="background:#ccfbf1;color:#0f766e;"><i class="fa-solid fa-user-doctor"></i></div>
+        <div class="sc-value">{{stats.totalDoctors||0}}</div>
+        <div class="sc-label">Doctors</div>
+        <div class="sc-sub">{{stats.approvedDoctors||0}} approved · <span style="color:var(--warning);">{{stats.pendingDoctors||0}} pending</span></div>
+      </div>
+      <div class="stat-card sc-amber">
+        <div class="sc-icon" style="background:var(--warning-bg);color:var(--warning);"><i class="fa-solid fa-calendar-days"></i></div>
+        <div class="sc-value">{{stats.totalAppointments||0}}</div>
+        <div class="sc-label">Appointments</div>
+        <div class="sc-sub">{{stats.completedAppointments||0}} completed · {{stats.scheduledAppointments||0}} upcoming</div>
+      </div>
+    </div>
+
+    <!-- Alert for pending -->
+    <div style="background:var(--warning-bg);border:1px solid #fde68a;border-radius:var(--r-lg);padding:13px 18px;margin-bottom:20px;display:flex;align-items:center;gap:12px;" *ngIf="(stats.pendingDoctors||0)>0">
+      <i class="fa-solid fa-triangle-exclamation" style="color:var(--warning);font-size:18px;"></i>
+      <div>
+        <span style="font-weight:700;color:var(--warning-text);">{{stats.pendingDoctors}} doctor(s) pending approval</span>
+        <span style="font-size:13px;color:var(--warning);margin-left:8px;">Review in the Doctors tab</span>
+      </div>
+      <button class="btn btn-warning btn-sm" style="margin-left:auto;" (click)="activeTab='doctors';doctorTab='pending'">Review Now</button>
+    </div>
+
+    <!-- Charts Row -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px;">
+      <!-- Appointment Breakdown -->
+      <div class="card">
+        <div class="card-hdr" style="padding:18px 22px 14px;">
+          <span class="card-hdr-title">Appointment Breakdown</span>
+          <span style="font-size:12px;color:var(--n-400);">{{stats.totalAppointments||0}} total</span>
+        </div>
+        <div class="card-body" style="padding-top:0;">
+          <div class="chart-bars">
+            <div class="chart-bar-row" *ngFor="let bar of appointmentChartBars">
+              <div class="cb-label">{{bar.label}}</div>
+              <div class="cb-track"><div class="cb-fill" [style.width.%]="bar.pct" [style.background]="bar.color"></div></div>
+              <div class="cb-value">{{bar.value}}</div>
+            </div>
+          </div>
+          <div class="divider"></div>
+          <div style="font-size:12.5px;color:var(--n-500);">
+            Completion rate:
+            <strong style="color:var(--success);">
+              {{stats.totalAppointments?((stats.completedAppointments/stats.totalAppointments)*100).toFixed(1):'0.0'}}%
+            </strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- User Distribution -->
+      <div class="card">
+        <div class="card-hdr" style="padding:18px 22px 14px;">
+          <span class="card-hdr-title">User Distribution</span>
+        </div>
+        <div class="card-body" style="padding-top:0;">
+          <div *ngFor="let d of userDistribution" style="margin-bottom:14px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+              <div style="display:flex;align-items:center;gap:8px;">
+                <div style="width:10px;height:10px;border-radius:50%;" [style.background]="d.color"></div>
+                <span style="font-size:13.5px;color:var(--n-700);">{{d.label}}</span>
+              </div>
+              <span style="font-weight:700;font-size:14px;color:var(--n-900);">{{d.count}}</span>
+            </div>
+            <div style="height:7px;background:var(--n-100);border-radius:4px;overflow:hidden;">
+              <div style="height:100%;border-radius:4px;transition:width .8s cubic-bezier(.4,0,.2,1);" [style.width.%]="d.pct" [style.background]="d.color"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Specialty Tags -->
+    <div class="card card-pad" style="margin-bottom:20px;" *ngIf="specialtyData.length>0">
+      <div class="card-hdr-title" style="margin-bottom:12px;">Specialty Distribution</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;">
+        <div *ngFor="let s of specialtyData" style="padding:5px 13px;border:1px solid var(--n-200);border-radius:20px;font-size:12.5px;color:var(--n-700);background:var(--n-50);">
+          {{s.name}} <strong style="color:var(--p-600);margin-left:3px;">({{s.count}})</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Tabs -->
+    <div class="card card-pad-sm" style="margin-bottom:14px;">
+      <div class="tabs">
+        <button class="tab" [class.active]="activeTab==='overview'"     (click)="activeTab='overview'">Overview</button>
+        <button class="tab" [class.active]="activeTab==='doctors'"      (click)="activeTab='doctors'">
+          Doctors <span style="background:var(--n-200);color:var(--n-600);padding:1px 7px;border-radius:20px;font-size:11px;margin-left:5px;">{{doctors.length}}</span>
+        </button>
+        <button class="tab" [class.active]="activeTab==='patients'"     (click)="activeTab='patients'">
+          Patients <span style="background:var(--n-200);color:var(--n-600);padding:1px 7px;border-radius:20px;font-size:11px;margin-left:5px;">{{patients.length}}</span>
+        </button>
+        <button class="tab" [class.active]="activeTab==='appointments'" (click)="activeTab='appointments'">
+          Appointments <span style="background:var(--n-200);color:var(--n-600);padding:1px 7px;border-radius:20px;font-size:11px;margin-left:5px;">{{appointments.length}}</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- OVERVIEW -->
+    <ng-container *ngIf="activeTab==='overview'">
+      <div class="card">
+        <div class="card-hdr" style="padding:16px 22px 0;"><span class="card-hdr-title">Recent Appointments</span></div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>ID</th><th>Patient</th><th>Doctor</th><th>Date</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr *ngFor="let a of recentAppointments">
+                <td><span class="badge badge-gray text-mono">{{a.appointmentId||a.id}}</span></td>
+                <td style="font-weight:600;font-size:13.5px;">{{a.patient?.name||a.patient?.username}}</td>
+                <td style="font-size:13.5px;">Dr. {{a.doctor?.username}}</td>
+                <td style="font-size:13px;color:var(--n-500);">{{a.appointmentTime|date:'MMM dd, yyyy h:mm a'}}</td>
+                <td><span class="badge" [ngClass]="statusBadge(a.status)">{{a.status}}</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </ng-container>
+
+    <!-- DOCTORS -->
+    <ng-container *ngIf="activeTab==='doctors'">
+      <div class="card card-pad-sm" style="margin-bottom:12px;">
+        <div class="tabs">
+          <button class="tab" [class.active]="doctorTab==='all'"      (click)="doctorTab='all'">All</button>
+          <button class="tab" [class.active]="doctorTab==='approved'" (click)="doctorTab='approved'">Approved</button>
+          <button class="tab" [class.active]="doctorTab==='pending'"  (click)="doctorTab='pending'">
+            Pending <span *ngIf="(stats.pendingDoctors||0)>0" style="background:var(--warning-bg);color:var(--warning-text);padding:1px 7px;border-radius:20px;font-size:11px;margin-left:4px;">{{stats.pendingDoctors}}</span>
+          </button>
+          <button class="tab" [class.active]="doctorTab==='inactive'" (click)="doctorTab='inactive'">Inactive</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Doctor</th><th>Specialty</th><th>Availability</th><th>Approval</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody>
+              <tr *ngFor="let d of filteredDoctors">
+                <td>
+                  <div style="display:flex;align-items:center;gap:10px;">
+                    <div class="av av-32" style="background:var(--success);font-size:11px;">{{(d.name||d.username)?.charAt(0)?.toUpperCase()}}</div>
+                    <div>
+                      <div style="font-weight:700;font-size:13.5px;">Dr. {{d.name||d.username}}</div>
+                      <div style="font-size:12px;color:var(--n-400);">{{d.email}}</div>
+                    </div>
+                  </div>
+                </td>
+                <td style="font-size:13px;color:var(--n-600);">{{d.specialty||'—'}}</td>
+                <td style="font-size:12.5px;color:var(--n-500);">{{d.availability||'—'}}</td>
+                <td><span class="badge" [ngClass]="d.approved?'badge-green':'badge-yellow'">{{d.approved?'Approved':'Pending'}}</span></td>
+                <td><span class="badge" [ngClass]="d.active?'badge-green':'badge-red'">{{d.active?'Active':'Inactive'}}</span></td>
+                <td>
+                  <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                    <button class="btn btn-success btn-sm" *ngIf="!d.approved" [disabled]="pendingActionId===d.id" (click)="approveDoctor(d)">
+                      <span *ngIf="pendingActionId===d.id" style="width:11px;height:11px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;display:inline-block;"></span>
+                      <i class="fa-solid fa-check" *ngIf="pendingActionId!==d.id"></i> Approve
+                    </button>
+                    <button class="btn btn-danger btn-sm" *ngIf="d.approved&&d.active" [disabled]="pendingActionId===d.id" (click)="rejectDoctor(d)"><i class="fa-solid fa-ban"></i> Reject</button>
+                    <button class="btn btn-ghost btn-sm" [disabled]="pendingActionId===d.id" (click)="toggleUserStatus(d,doctors)">
+                      <span *ngIf="pendingActionId===d.id" style="width:11px;height:11px;border:2px solid var(--n-300);border-top-color:var(--n-600);border-radius:50%;animation:spin .7s linear infinite;display:inline-block;"></span>
+                      {{d.active?'Deactivate':'Activate'}}
+                    </button>
+                  </div>
+                </td>
+              </tr>
+              <tr *ngIf="filteredDoctors.length===0"><td colspan="6" style="text-align:center;padding:32px;color:var(--n-400);">No doctors found</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </ng-container>
+
+    <!-- PATIENTS -->
+    <ng-container *ngIf="activeTab==='patients'">
+      <div class="card">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Patient</th><th>Email</th><th>Age / Gender</th><th>ID</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody>
+              <tr *ngFor="let p of filteredPatients">
+                <td>
+                  <div style="font-weight:700;font-size:13.5px;">{{p.name||p.username}}</div>
+                  <div style="font-size:12px;color:var(--n-400);">@{{p.username}}</div>
+                </td>
+                <td style="font-size:13px;color:var(--n-600);">{{p.email}}</td>
+                <td style="font-size:13px;color:var(--n-600);">{{p.age?p.age+' yrs':'—'}} {{p.gender?'· '+p.gender:''}}</td>
+                <td><span class="badge badge-gray text-mono">{{p.customId||p.id}}</span></td>
+                <td><span class="badge" [ngClass]="p.active?'badge-green':'badge-red'">{{p.active?'Active':'Inactive'}}</span></td>
+                <td>
+                  <button class="btn btn-ghost btn-sm" [disabled]="pendingActionId===p.id" (click)="toggleUserStatus(p,patients)">
+                    <span *ngIf="pendingActionId===p.id" style="width:11px;height:11px;border:2px solid var(--n-300);border-top-color:var(--n-600);border-radius:50%;animation:spin .7s linear infinite;display:inline-block;"></span>
+                    {{p.active?'Deactivate':'Activate'}}
+                  </button>
+                </td>
+              </tr>
+              <tr *ngIf="filteredPatients.length===0"><td colspan="6" style="text-align:center;padding:32px;color:var(--n-400);">No patients found</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </ng-container>
+
+    <!-- APPOINTMENTS -->
+    <ng-container *ngIf="activeTab==='appointments'">
+      <div class="card">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Appt ID</th><th>Patient</th><th>Doctor</th><th>Date &amp; Time</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr *ngFor="let a of appointments">
+                <td><span class="badge badge-gray text-mono">{{a.appointmentId||a.id}}</span></td>
+                <td style="font-weight:600;font-size:13.5px;">{{a.patient?.name||a.patient?.username}}</td>
+                <td style="font-size:13.5px;">Dr. {{a.doctor?.username}} <span style="font-size:12px;color:var(--n-400);">{{a.doctor?.specialty}}</span></td>
+                <td style="font-size:13px;color:var(--n-600);">{{a.appointmentTime|date:'MMM dd, yyyy h:mm a'}}</td>
+                <td><span class="badge" [ngClass]="statusBadge(a.status)">{{a.status}}</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </ng-container>
+
+  </ng-container>
+</div>

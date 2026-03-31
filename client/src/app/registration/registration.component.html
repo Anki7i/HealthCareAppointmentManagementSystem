@@ -1,0 +1,139 @@
+<div class="auth-layout">
+  <div class="auth-left" style="max-width:100%;flex:none;width:100%;align-items:flex-start;padding:40px 24px;">
+    <div style="width:100%;max-width:640px;margin:0 auto;">
+      <div class="auth-logo">
+        <div class="auth-logo-icon"><i class="fa-solid fa-heart-pulse"></i></div>
+        <div>
+          <div class="auth-logo-name">HealthCare HMS</div>
+          <div class="auth-logo-sub">Create Account</div>
+        </div>
+      </div>
+
+      <div style="margin-bottom:28px;">
+        <h1 class="auth-title">Join HealthCare HMS</h1>
+        <p class="auth-subtitle">Select your role and fill in your details</p>
+      </div>
+
+      <form [formGroup]="itemForm" (ngSubmit)="onSubmit()" novalidate>
+
+        <!-- Role Selection -->
+        <div class="form-group">
+          <label class="form-label">Account Type <span class="form-req">*</span></label>
+          <div class="role-grid">
+            <div class="role-option" *ngFor="let r of roles"
+              [class.selected]="itemForm.get('role')?.value===r.value"
+              (click)="itemForm.get('role')?.setValue(r.value)">
+              <div class="role-icon"><i class="fa-solid {{r.icon}}"></i></div>
+              <div class="role-name">{{r.label}}</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Admin Notice -->
+        <div class="auth-notice" *ngIf="itemForm.get('role')?.value==='ADMIN'">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+          Admin registration requires a system setup key. Use key <code>HMS_SETUP_2024</code> for initial setup.
+        </div>
+
+        <!-- Common Fields -->
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label">Full Name</label>
+            <input type="text" class="form-control" formControlName="name" placeholder="John Doe">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Username <span class="form-req">*</span></label>
+            <input type="text" class="form-control" formControlName="username" placeholder="johndoe"
+              [class.is-invalid]="itemForm.get('username')?.invalid && itemForm.get('username')?.touched">
+            <div class="invalid-feedback" *ngIf="itemForm.get('username')?.invalid && itemForm.get('username')?.touched">Required</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email <span class="form-req">*</span></label>
+            <input type="email" class="form-control" formControlName="email" placeholder="john@email.com"
+              [class.is-invalid]="itemForm.get('email')?.invalid && itemForm.get('email')?.touched">
+            <div class="invalid-feedback" *ngIf="itemForm.get('email')?.errors?.['email']">Invalid email</div>
+            <div class="invalid-feedback" *ngIf="itemForm.get('email')?.errors?.['required'] && itemForm.get('email')?.touched">Required</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Phone</label>
+            <input type="tel" class="form-control" formControlName="phone" placeholder="10-digit number">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Password <span class="form-req">*</span></label>
+          <input type="password" class="form-control" formControlName="password" placeholder="Minimum 8 characters"
+            [class.is-invalid]="itemForm.get('password')?.invalid && itemForm.get('password')?.touched">
+          <div class="invalid-feedback" *ngIf="itemForm.get('password')?.errors?.['minlength']">Minimum 8 characters</div>
+          <div class="invalid-feedback" *ngIf="itemForm.get('password')?.errors?.['required'] && itemForm.get('password')?.touched">Required</div>
+        </div>
+
+        <!-- Patient Fields -->
+        <ng-container *ngIf="itemForm.get('role')?.value==='PATIENT'">
+          <div class="form-section-label"><i class="fa-solid fa-user"></i> Patient Information</div>
+          <div class="grid-3">
+            <div class="form-group">
+              <label class="form-label">Age</label>
+              <input type="number" class="form-control" formControlName="age" placeholder="25">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Gender</label>
+              <select class="form-select" formControlName="gender">
+                <option value="">Select</option>
+                <option>Male</option><option>Female</option><option>Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">City</label>
+              <input type="text" class="form-control" formControlName="address" placeholder="City">
+            </div>
+          </div>
+        </ng-container>
+
+        <!-- Doctor Fields -->
+        <ng-container *ngIf="itemForm.get('role')?.value==='DOCTOR'">
+          <div class="form-section-label"><i class="fa-solid fa-stethoscope"></i> Professional Information</div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label">Specialty <span class="form-req">*</span></label>
+              <input type="text" class="form-control" formControlName="specialty" placeholder="e.g. Cardiology"
+                [class.is-invalid]="itemForm.get('specialty')?.invalid && itemForm.get('specialty')?.touched">
+              <div class="invalid-feedback">Required for doctors</div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Availability <span class="form-req">*</span></label>
+              <input type="text" class="form-control" formControlName="availability" placeholder="Mon–Fri 9am–5pm"
+                [class.is-invalid]="itemForm.get('availability')?.invalid && itemForm.get('availability')?.touched">
+              <div class="invalid-feedback">Required for doctors</div>
+            </div>
+          </div>
+        </ng-container>
+
+        <!-- Admin Setup Key -->
+        <ng-container *ngIf="showAdminKey">
+          <div class="form-section-label"><i class="fa-solid fa-shield-halved"></i> Admin Setup</div>
+          <div class="form-group">
+            <label class="form-label">System Setup Key <span class="form-req">*</span></label>
+            <input type="password" class="form-control" formControlName="adminSetupKey"
+              placeholder="Enter setup key"
+              [class.is-invalid]="itemForm.get('adminSetupKey')?.invalid && itemForm.get('adminSetupKey')?.touched">
+            <div class="form-hint">Contact your system administrator for the setup key</div>
+          </div>
+        </ng-container>
+
+        <div class="auth-error" *ngIf="error"><i class="fa-solid fa-circle-exclamation"></i> {{error}}</div>
+        <div class="auth-success" *ngIf="success"><i class="fa-solid fa-circle-check"></i> {{success}}</div>
+
+        <button type="submit" class="btn btn-primary btn-lg btn-block" [disabled]="itemForm.invalid||isLoading">
+          <span *ngIf="isLoading" class="btn-spinner"></span>
+          <i class="fa-solid fa-user-plus" *ngIf="!isLoading"></i>
+          {{isLoading?'Creating account...':'Create Account'}}
+        </button>
+      </form>
+
+      <div style="text-align:center;margin-top:20px;font-size:13.5px;color:var(--n-500);">
+        Already have an account? <a routerLink="/login" style="color:var(--p-600);font-weight:600;">Sign in</a>
+      </div>
+    </div>
+  </div>
+</div>

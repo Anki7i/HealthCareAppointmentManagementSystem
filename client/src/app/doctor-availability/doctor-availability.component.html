@@ -1,0 +1,98 @@
+<div class="page-content">
+  <div class="page-head">
+    <div class="page-head-left">
+      <h1 class="page-title">Manage Availability</h1>
+      <p class="page-sub">Set your working schedule and time slots</p>
+    </div>
+    <a routerLink="/doctor-appointments" class="btn btn-ghost"><i class="fa-solid fa-arrow-left"></i> Back</a>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start;">
+    <div>
+      <!-- Slot Builder -->
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-hdr" style="padding:18px 22px 0;">
+          <span class="card-hdr-title"><i class="fa-solid fa-calendar-week" style="color:var(--p-500);margin-right:6px;"></i>Weekly Schedule</span>
+          <button class="btn btn-primary btn-sm" (click)="addSlot()"><i class="fa-solid fa-plus"></i> Add Slot</button>
+        </div>
+        <div class="card-body">
+          <div *ngIf="slots.length===0" style="text-align:center;padding:24px;color:var(--n-400);font-size:13.5px;">
+            <i class="fa-regular fa-calendar" style="font-size:28px;display:block;margin-bottom:8px;color:var(--n-300);"></i>
+            Click "Add Slot" to build your schedule
+          </div>
+          <div *ngFor="let slot of slots;let i=index" style="display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:10px;align-items:end;background:var(--n-50);border:1px solid var(--n-200);border-radius:var(--r);padding:12px;margin-bottom:8px;">
+            <div class="form-group" style="margin:0;">
+              <label class="form-label">Day</label>
+              <select class="form-select form-control-sm" [(ngModel)]="slot.dayOfWeek">
+                <option *ngFor="let d of days" [value]="d">{{dayLabel(d)}}</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin:0;">
+              <label class="form-label">Start</label>
+              <select class="form-select form-control-sm" [(ngModel)]="slot.startTime">
+                <option *ngFor="let t of times" [value]="t">{{t}}</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin:0;">
+              <label class="form-label">End</label>
+              <select class="form-select form-control-sm" [(ngModel)]="slot.endTime">
+                <option *ngFor="let t of times" [value]="t">{{t}}</option>
+              </select>
+            </div>
+            <button class="btn btn-danger btn-icon btn-sm" (click)="removeSlot(i)" style="margin-bottom:0;"><i class="fa-solid fa-trash"></i></button>
+          </div>
+          <div style="display:flex;gap:10px;margin-top:4px;" *ngIf="slots.length>0">
+            <button class="btn btn-primary" (click)="saveSlots()" [disabled]="isLoading">
+              <span *ngIf="isLoading" style="width:13px;height:13px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;display:inline-block;"></span>
+              <i class="fa-solid fa-floppy-disk" *ngIf="!isLoading"></i>
+              {{isLoading?'Saving...':'Save Schedule'}}
+            </button>
+            <button class="btn btn-ghost" (click)="slots=[]">Clear</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Text Availability -->
+      <div class="card">
+        <div class="card-hdr" style="padding:18px 22px 0;"><span class="card-hdr-title"><i class="fa-regular fa-note-sticky" style="color:var(--p-500);margin-right:6px;"></i>Availability Note</span></div>
+        <div class="card-body">
+          <form [formGroup]="itemForm" (ngSubmit)="onSubmit()">
+            <div class="form-group">
+              <label class="form-label">Text Description</label>
+              <input type="text" class="form-control" formControlName="availability" placeholder="e.g. Mon–Fri 9am–5pm"
+                [class.is-invalid]="itemForm.get('availability')?.invalid&&itemForm.get('availability')?.touched">
+              <div class="form-hint">Patients will see this when booking</div>
+            </div>
+            <button type="submit" class="btn btn-ghost-primary btn-sm" [disabled]="itemForm.invalid||isLoading">Update Note</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Saved Slots -->
+    <div class="card">
+      <div class="card-hdr" style="padding:18px 22px 0;">
+        <span class="card-hdr-title"><i class="fa-solid fa-check-circle" style="color:var(--success);margin-right:6px;"></i>Saved Schedule</span>
+        <button class="btn btn-ghost btn-sm btn-icon" (click)="loadSlots()"><i class="fa-solid fa-rotate-right"></i></button>
+      </div>
+      <div class="card-body">
+        <div class="empty-state" style="padding:32px;" *ngIf="savedSlots.length===0">
+          <div class="empty-icon"><i class="fa-regular fa-calendar-check"></i></div>
+          <div class="empty-title">No schedule set</div>
+          <div class="empty-body">Add slots using the builder</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;" *ngIf="savedSlots.length>0">
+          <div *ngFor="let s of savedSlots" style="display:flex;align-items:center;gap:12px;padding:11px 14px;background:var(--n-50);border:1px solid var(--n-200);border-radius:var(--r);">
+            <div style="width:40px;text-align:center;">
+              <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--p-700);">{{s.dayOfWeek}}</div>
+            </div>
+            <div style="flex:1;">
+              <div style="font-weight:600;font-size:13.5px;">{{s.startTime}} — {{s.endTime}}</div>
+            </div>
+            <span class="badge badge-green">Active</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,303 @@
+/* ==========================================================
+   ROOT THEME VARIABLES
+========================================================== */
+:root {
+  --p-600: #0284c7;
+  --p-700: #0369a1;
+  --p-50: #e0f2fe;
+
+  --success: #16a34a;
+  --danger: #dc2626;
+  --warning: #f59e0b;
+
+  --n-50: #f8fafc;
+  --n-100: #f1f5f9;
+  --n-200: #e2e8f0;
+  --n-400: #94a3b8;
+  --n-600: #64748b;
+  --n-800: #1e293b;
+  --n-900: #0f172a;
+
+  --r: 12px;
+  --r-lg: 16px;
+
+  --shadow-sm: 0 4px 6px rgba(0,0,0,.08);
+  --shadow-md: 0 10px 20px rgba(0,0,0,.12);
+}
+
+/* ==========================================================
+   APP SHELL
+========================================================== */
+.app-shell {
+  display: flex;
+  height: 100vh;
+  background: var(--n-50);
+  overflow: hidden;
+}
+
+/* ==========================================================
+   SIDEBAR
+========================================================== */
+.sidebar {
+  width: 260px;
+  background: #ffffff;
+  border-right: 1px solid var(--n-200);
+  display: flex;
+  flex-direction: column;
+  z-index: 200;
+  transition: transform .3s ease;
+}
+
+.sidebar.open {
+  transform: translateX(0);
+}
+
+/* Mobile sidebar */
+@media (max-width: 900px) {
+  .sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    transform: translateX(-100%);
+  }
+
+  .sidebar.open {
+    transform: translateX(0);
+  }
+}
+
+/* ==========================================================
+   BRAND
+========================================================== */
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px;
+  border-bottom: 1px solid var(--n-200);
+}
+
+.brand-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--r);
+  background: linear-gradient(135deg, var(--p-600), var(--p-700));
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.brand-name {
+  font-weight: 800;
+  color: var(--n-900);
+  font-size: 14px;
+}
+
+.brand-sub {
+  font-size: 11px;
+  color: var(--n-400);
+}
+
+/* ==========================================================
+   USER SECTION
+========================================================== */
+.sidebar-user {
+  padding: 16px;
+  display: flex;
+  gap: 10px;
+  border-bottom: 1px solid var(--n-200);
+}
+
+.user-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  color: #fff;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.user-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--n-900);
+}
+
+.user-role {
+  font-size: 11.5px;
+  color: var(--n-400);
+}
+
+/* ==========================================================
+   NAVIGATION
+========================================================== */
+.sidebar-nav {
+  padding: 14px;
+  flex: 1;
+  overflow-y: auto;
+}
+
+.nav-section-label {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  color: var(--n-400);
+  margin-bottom: 10px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  color: var(--n-700);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background .2s ease;
+}
+
+.nav-item:hover {
+  background: var(--n-100);
+}
+
+.nav-item.active {
+  background: var(--p-50);
+  color: var(--p-700);
+  font-weight: 700;
+}
+
+.nav-icon {
+  width: 20px;
+  text-align: center;
+}
+
+/* ==========================================================
+   SIDEBAR FOOTER
+========================================================== */
+.sidebar-footer {
+  padding: 14px;
+  border-top: 1px solid var(--n-200);
+}
+
+/* ==========================================================
+   MAIN AREA
+========================================================== */
+.main-wrap {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ==========================================================
+   TOPBAR
+========================================================== */
+.topbar {
+  height: 56px;
+  background: #ffffff;
+  border-bottom: 1px solid var(--n-200);
+  padding: 0 18px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.topbar-title {
+  font-weight: 700;
+  color: var(--n-800);
+}
+
+.topbar-actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Mobile hamburger */
+@media (max-width: 900px) {
+  .topbar button {
+    display: inline-flex !important;
+  }
+}
+
+/* ==========================================================
+   COMMON AVATAR
+========================================================== */
+.av {
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.av-32 {
+  width: 32px;
+  height: 32px;
+}
+
+/* ==========================================================
+   TOASTS
+========================================================== */
+.toast-stack {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  z-index: 9999;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: var(--shadow-md);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.toast-icon {
+  font-size: 14px;
+}
+
+.toast-success {
+  border-left: 4px solid var(--success);
+}
+
+.toast-error {
+  border-left: 4px solid var(--danger);
+}
+
+.toast-warning {
+  border-left: 4px solid var(--warning);
+}
+
+/* ==========================================================
+   TEXT UTILITIES
+========================================================== */
+.truncate {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ==========================================================
+   RESPONSIVE SAFE
+========================================================== */
+@media (max-width: 900px) {
+  .toast-stack {
+    right: 12px;
+    bottom: 12px;
+  }
+}
